@@ -1,6 +1,6 @@
 // Offline support: serve the app from cache, refresh it in the background.
 // Bump CACHE when you ship changes so old caches are cleared.
-const CACHE = 'nihongo-tabi-v2';
+const CACHE = 'nihongo-tabi-v4';
 const CORE = ['./', './index.html', './course.js', './logo.js', './manifest.webmanifest', './icon.svg', './audio/manifest.js'];
 
 self.addEventListener('install', e => {
