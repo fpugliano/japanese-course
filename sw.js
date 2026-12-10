@@ -1,10 +1,11 @@
-// Offline support: serve the app from cache, refresh it in the background.
-// Bump CACHE when you ship changes so old caches are cleared.
-const CACHE = 'nihongo-tabi-v4';
+// Offline support. The app itself (HTML, JS) is network-first so updates show up
+// straight away; audio and fonts are cache-first. Bump CACHE when you ship changes.
+const CACHE = 'nihongo-tabi-v5';
 const CORE = ['./', './index.html', './course.js', './logo.js', './manifest.webmanifest', './icon.svg', './audio/manifest.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache, so a new version never stores old files
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -22,6 +23,16 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === location.origin;
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameOrigin && !isFont) return;
+
+  const appFile = sameOrigin && (req.mode === 'navigate' || /\.(html|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/'));
+  if (appFile) {
+    e.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+    );
+    return;
+  }
 
   e.respondWith(
     caches.open(CACHE).then(async cache => {
