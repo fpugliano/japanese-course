@@ -71,6 +71,100 @@ TRACK_OF = {
 }
 NUMBER_TRACK = {1: dict(hitotsu=22, futatsu=87), 2: {}}
 
+# Flashcard vocabulary: romaji as it appears in TRACK_OF → (written form, kana, meaning).
+# Meanings are plain dictionary glosses, not booklet text. Each book's deck is every word
+# here that its TRACK_OF lists, so a card unlocks with the track that introduces the word.
+WORDS = {
+    'ikimasu': ('行きます', 'いきます', 'go / will go'), 'ikimashita': ('行きました', 'いきました', 'went'),
+    'ikimasen': ('行きません', 'いきません', "don't go / won't go"), 'ikitaidesu': ('行きたいです', 'いきたいです', 'I want to go'),
+    'tabemasu': ('食べます', 'たべます', 'eat / will eat'), 'tabemashita': ('食べました', 'たべました', 'ate'),
+    'tabemasen': ('食べません', 'たべません', "don't eat / won't eat"), 'tabetaidesu': ('食べたいです', 'たべたいです', 'I want to eat'),
+    'nomimasu': ('飲みます', 'のみます', 'drink / will drink'), 'nomimashita': ('飲みました', 'のみました', 'drank'),
+    'nomimasen': ('飲みません', 'のみません', "don't drink / won't drink"), 'nomitaidesu': ('飲みたいです', 'のみたいです', 'I want to drink'),
+    'shimasu': ('します', 'します', 'do / will do'), 'shimashita': ('しました', 'しました', 'did'),
+    'shimasen': ('しません', 'しません', "don't do / won't do"), 'shitaidesu': ('したいです', 'したいです', 'I want to do'),
+    'kaimasu': ('買います', 'かいます', 'buy / will buy'), 'kaimashita': ('買いました', 'かいました', 'bought'),
+    'kaimasen': ('買いません', 'かいません', "don't buy / won't buy"), 'kaitaidesu': ('買いたいです', 'かいたいです', 'I want to buy'),
+    'yomimasu': ('読みます', 'よみます', 'read / will read'), 'yomimashita': ('読みました', 'よみました', 'read (past)'),
+    'yomimasen': ('読みません', 'よみません', "don't read / won't read"), 'yomitaidesu': ('読みたいです', 'よみたいです', 'I want to read'),
+    'mimasu': ('見ます', 'みます', 'see, watch / will watch'), 'mimashita': ('見ました', 'みました', 'saw, watched'),
+    'mimasen': ('見ません', 'みません', "don't watch / won't watch"), 'mitaidesu': ('見たいです', 'みたいです', 'I want to see'),
+    'tsukimasu': ('着きます', 'つきます', 'arrive / will arrive'), 'tsukimashita': ('着きました', 'つきました', 'arrived'),
+    'tsukimasen': ('着きません', 'つきません', "don't arrive / won't arrive"),
+    'kimasu': ('来ます', 'きます', 'come / will come'), 'kimashita': ('来ました', 'きました', 'came'),
+    'arimasu': ('あります', 'あります', 'there is / have (things)'), 'arimasen': ('ありません', 'ありません', "there isn't / don't have"),
+    'imasu': ('います', 'います', 'there is / is here (people, animals)'),
+    'desu': ('です', 'です', 'is / am / are'), 'deshita': ('でした', 'でした', 'was / were'),
+    'wakarimasu': ('分かります', 'わかります', 'understand'), 'wakarimasen': ('分かりません', 'わかりません', "don't understand"),
+    'hanashimasu': ('話します', 'はなします', 'speak'), 'hanashimasen': ('話しません', 'はなしません', "don't speak"),
+    'hanasemasu': ('話せます', 'はなせます', 'can speak'), 'hanasemasen': ('話せません', 'はなせません', "can't speak"),
+    'kakimasu': ('書きます', 'かきます', 'write'), 'kakemasu': ('書けます', 'かけます', 'can write'), 'kakemasen': ('書けません', 'かけません', "can't write"),
+    'ikemasu': ('行けます', 'いけます', 'can go'), 'yomemasu': ('読めます', 'よめます', 'can read'), 'yomemasen': ('読めません', 'よめません', "can't read"),
+    'nomemasu': ('飲めます', 'のめます', 'can drink'), 'nomemasen': ('飲めません', 'のめません', "can't drink"),
+    'kaemasu': ('買えます', 'かえます', 'can buy'), 'kaemasen': ('買えません', 'かえません', "can't buy"),
+    'ikimashō': ('行きましょう', 'いきましょう', "let's go"), 'tabemashō': ('食べましょう', 'たべましょう', "let's eat"),
+    'nomimashō': ('飲みましょう', 'のみましょう', "let's drink"), 'shimashō': ('しましょう', 'しましょう', "let's do it"),
+    'mimashō': ('見ましょう', 'みましょう', "let's watch"),
+    'tabete': ('食べて', 'たべて', 'eat and… (te-form)'), 'shite': ('して', 'して', 'do and… (te-form)'),
+    'yonde': ('読んで', 'よんで', 'read and… (te-form)'), 'nonde': ('飲んで', 'のんで', 'drink and… (te-form)'),
+    'mite': ('見て', 'みて', 'watch and… (te-form)'), 'itte': ('行って', 'いって', 'go and… (te-form)'),
+    'tabeta': ('食べた', 'たべた', 'ate (plain form)'), 'nonda': ('飲んだ', 'のんだ', 'drank (plain form)'),
+    'mita': ('見た', 'みた', 'saw (plain form)'), 'itta': ('行った', 'いった', 'went (plain form)'),
+    'yonda': ('読んだ', 'よんだ', 'read (plain past)'), 'shita': ('した', 'した', 'did (plain form)'),
+    'kaitai': ('買いたい', 'かいたい', 'want to buy (plain form)'),
+    'koto': ('こと', 'こと', 'thing, experience (…ta koto ga arimasu = have done)'),
+    'ni': ('に', 'に', 'to (a place) / at (a time)'), 'to': ('と', 'と', 'with / and'), 'o': ('を', 'を', 'marks what you eat, drink, buy…'),
+    'de': ('で', 'で', 'at, in (where it happens) / by (train…)'), 'ka': ('か', 'か', 'spoken question mark'),
+    'wa': ('は', 'は', 'as for (the topic)'), 'ga': ('が', 'が', 'marks the subject'), 'mo': ('も', 'も', 'too, also'),
+    'no': ('の', 'の', "'s / of"), 'kara': ('から', 'から', 'from'), 'made': ('まで', 'まで', 'until / as far as'),
+    'yo': ('よ', 'よ', 'I tell you (emphasis)'), 'ne': ('ね', 'ね', "…isn't it? / right?"), 'demo': ('でも', 'でも', 'but'),
+    'hō': ('方', 'ほう', 'side, one (… no hō ga = … is more)'), 'sō': ('そう', 'そう', 'so, like that'),
+    'tōkyō': ('東京', 'とうきょう', 'Tokyo'), 'kyōto': ('京都', 'きょうと', 'Kyoto'), 'nihon': ('日本', 'にほん', 'Japan'),
+    'ueno': ('上野', 'うえの', 'Ueno'), 'shibuya': ('渋谷', 'しぶや', 'Shibuya'), 'hokkaidō': ('北海道', 'ほっかいどう', 'Hokkaido'),
+    'fuji-san': ('富士山', 'ふじさん', 'Mount Fuji'),
+    'nihon-jin': ('日本人', 'にほんじん', 'Japanese person'), 'nihon-go': ('日本語', 'にほんご', 'Japanese (language)'),
+    'ēgo': ('英語', 'えいご', 'English (language)'),
+    'resutoran': ('レストラン', 'レストラン', 'restaurant'), 'depāto': ('デパート', 'デパート', 'department store'),
+    'hoteru': ('ホテル', 'ホテル', 'hotel'), 'bā': ('バー', 'バー', 'bar'), 'konbini': ('コンビニ', 'コンビニ', 'convenience store'),
+    'kōen': ('公園', 'こうえん', 'park'), 'eki': ('駅', 'えき', 'station'), 'uchi': ('家', 'うち', 'home'),
+    'koko': ('ここ', 'ここ', 'here'), 'asoko': ('あそこ', 'あそこ', 'over there'), 'doko': ('どこ', 'どこ', 'where'),
+    'sushi': ('寿司', 'すし', 'sushi'), 'rāmen': ('ラーメン', 'ラーメン', 'ramen'), 'katsu': ('カツ', 'カツ', 'cutlet'),
+    'karē': ('カレー', 'カレー', 'curry'), 'biiru': ('ビール', 'ビール', 'beer'), 'aisu': ('アイス', 'アイス', 'ice cream'),
+    'chokorēto': ('チョコレート', 'チョコレート', 'chocolate'), 'menyū': ('メニュー', 'メニュー', 'menu'),
+    'dezāto': ('デザート', 'デザート', 'dessert'), 'shōyu': ('醤油', 'しょうゆ', 'soy sauce'), 'jūsu': ('ジュース', 'ジュース', 'juice'),
+    'raisu': ('ライス', 'ライス', 'rice (on a plate)'), 'yasai': ('野菜', 'やさい', 'vegetables'), 'kōhī': ('コーヒー', 'コーヒー', 'coffee'),
+    'sashimi': ('刺身', 'さしみ', 'sashimi'), 'gyōza': ('餃子', 'ぎょうざ', 'gyoza, dumplings'), 'miso': ('味噌', 'みそ', 'miso'),
+    'miso-shiru': ('味噌汁', 'みそしる', 'miso soup'), 'tonkotsu': ('豚骨', 'とんこつ', 'pork-bone (ramen broth)'),
+    'sake': ('酒', 'さけ', 'alcohol, sake'), 'o-sake': ('お酒', 'おさけ', 'alcohol, sake (polite)'),
+    'asagohan': ('朝ご飯', 'あさごはん', 'breakfast'), 'hirugohan': ('昼ご飯', 'ひるごはん', 'lunch'), 'bangohan': ('晩ご飯', 'ばんごはん', 'dinner'),
+    'kyō': ('今日', 'きょう', 'today'), 'ashita': ('明日', 'あした', 'tomorrow'), 'kinō': ('昨日', 'きのう', 'yesterday'),
+    'gogo': ('午後', 'ごご', 'afternoon, p.m.'), 'asa': ('朝', 'あさ', 'morning'), 'ban': ('晩', 'ばん', 'evening'),
+    'kesa': ('今朝', 'けさ', 'this morning'), 'konban': ('今晩', 'こんばん', 'this evening, tonight'),
+    'rainen': ('来年', 'らいねん', 'next year'), 'kyonen': ('去年', 'きょねん', 'last year'),
+    'kazoku': ('家族', 'かぞく', '(my) family'), 'go-kazoku': ('ご家族', 'ごかぞく', '(your) family'),
+    'tomodachi': ('友達', 'ともだち', 'friend'), 'watashi': ('私', 'わたし', 'I, me'), 'san': ('さん', 'さん', 'Mr / Ms (after a name)'),
+    'basukettobōru': ('バスケットボール', 'バスケットボール', 'basketball'), 'tenisu': ('テニス', 'テニス', 'tennis'),
+    'gorufu': ('ゴルフ', 'ゴルフ', 'golf'), 'sumō': ('相撲', 'すもう', 'sumo'), 'terebi': ('テレビ', 'テレビ', 'TV'),
+    'anime': ('アニメ', 'アニメ', 'anime'), 'manga': ('漫画', 'まんが', 'manga'), 'hon': ('本', 'ほん', 'book'),
+    'konsāto': ('コンサート', 'コンサート', 'concert'), 'kaimono': ('買い物', 'かいもの', 'shopping'),
+    'intānetto': ('インターネット', 'インターネット', 'internet'), 'mēru': ('メール', 'メール', 'email, text message'),
+    'kētai': ('携帯', 'けいたい', 'mobile phone'), 'shigoto': ('仕事', 'しごと', 'work, job'),
+    'densha': ('電車', 'でんしゃ', 'train'), 'basu': ('バス', 'バス', 'bus'), 'takushii': ('タクシー', 'タクシー', 'taxi'),
+    'kippu': ('切符', 'きっぷ', 'ticket'), 'pasupōto': ('パスポート', 'パスポート', 'passport'),
+    'yoyaku': ('予約', 'よやく', 'reservation, booking'), 'chekku-in': ('チェックイン', 'チェックイン', 'check-in'),
+    'o-namae': ('お名前', 'おなまえ', '(your) name'), 'o-kaikē': ('お会計', 'おかいけい', 'the bill'),
+    'o-kane': ('お金', 'おかね', 'money'), 'ikura': ('いくら', 'いくら', 'how much'), 'en': ('円', 'えん', 'yen'),
+    'otsuri': ('お釣り', 'おつり', 'change (money)'), 'hyaku': ('百', 'ひゃく', 'hundred'), 'sen': ('千', 'せん', 'thousand'),
+    'yon': ('四', 'よん', 'four'), 'kyū': ('九', 'きゅう', 'nine'), 'hitotsu': ('一つ', 'ひとつ', 'one (thing)'), 'futatsu': ('二つ', 'ふたつ', 'two (things)'),
+    'nani': ('何', 'なに', 'what'), 'onaka': ('お腹', 'おなか', 'stomach, tummy'), 'pekopeko': ('ペコペコ', 'ペコペコ', 'starving (onaka ga pekopeko)'),
+    'genki': ('元気', 'げんき', 'well, healthy, lively'), 'o-genki': ('お元気', 'おげんき', '(are you) well?'),
+    'ii': ('いい', 'いい', 'good'), 'oishii': ('美味しい', 'おいしい', 'delicious'), 'kirē': ('きれい', 'きれい', 'pretty, clean'),
+    'hai': ('はい', 'はい', 'yes'), 'iie': ('いいえ', 'いいえ', 'no'), 'sumimasen': ('すみません', 'すみません', 'excuse me / sorry'),
+    'dōzo': ('どうぞ', 'どうぞ', 'here you are / go ahead'), 'onegai': ('お願いします', 'おねがいします', 'please (asking for something)'),
+    'arigatō': ('ありがとうございます', 'ありがとうございます', 'thank you'), 'irasshaimase': ('いらっしゃいませ', 'いらっしゃいませ', 'welcome! (in shops, restaurants)'),
+    'konʼnichiwa': ('こんにちは', 'こんにちは', 'hello'),
+}
+
 # People's names the voice should read in Japanese
 NAMES = {'Paul': 'ポール', 'Smith': 'スミス', 'Harumi': 'はるみ'}
 # Readings the kanji converter gets wrong
@@ -236,7 +330,10 @@ def build_book(cfg):
         if it.get('notes'): x['notes'] = it['notes']
         if it.get('ctx'): x['ctx'] = it['ctx']
         out.append(x)
-    return dict(book=cfg['book'], title=cfg['title'], tracks=tracks, items=out)
+    words = sorted(({**dict(zip(('jp', 'kana', 'en'), WORDS[r])), 'rom': r, 'track': t}
+                    for r, t in TRACK_OF[cfg['book']].items() if r in WORDS), key=lambda w: (w['track'], w['rom']))
+    for w in words: w['say'] = w['jp']
+    return dict(book=cfg['book'], title=cfg['title'], tracks=tracks, items=out, words=words)
 
 # ── kana ↔ romaji sanity check (catches misread kanji) ──
 def roughly(s):
@@ -266,7 +363,7 @@ def main():
     import difflib
     flagged = 0
     for b in books:
-        print(f"{b['title']}: {len(b['items'])} items, {len(b['tracks'])} tracks")
+        print(f"{b['title']}: {len(b['items'])} items, {len(b['words'])} flashcard words, {len(b['tracks'])} tracks")
         for it in b['items']:
             if it['en'].isdigit() or ',' in it['en'] and it['en'].replace(',', '').isdigit(): continue
             r = difflib.SequenceMatcher(None, roughly(kana_romaji(it['kana'])), roughly(it['rom'])).ratio()
@@ -285,6 +382,10 @@ def main():
             f = os.path.join(CACHE, sha(voice, it['say']) + '.mp3')
             if it['say'] not in audio: audio[it['say']] = f
             if not os.path.exists(f) and (voice, it['say'], f) not in todo: todo.append((voice, it['say'], f))
+        for w in b['words']:   # flashcard words in Leda's voice, like the kana and words in the app
+            f = os.path.join(CACHE, sha(VOICE_THEY, w['say']) + '.mp3')
+            if w['say'] not in audio: audio[w['say']] = f
+            if not os.path.exists(f) and (VOICE_THEY, w['say'], f) not in todo: todo.append((VOICE_THEY, w['say'], f))
     print(f'{len(audio)} clips, {len(todo)} to record ({sum(len(t[1]) for t in todo)} characters)')
     for n, (voice, text, f) in enumerate(todo, 1):
         try:

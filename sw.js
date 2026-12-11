@@ -1,6 +1,6 @@
 // Offline support. The app itself (HTML, JS) is network-first so updates show up
 // straight away; audio and fonts are cache-first. Bump CACHE when you ship changes.
-const CACHE = 'nihongo-tabi-v5';
+const CACHE = 'nihongo-tabi-v6';
 const CORE = ['./', './index.html', './course.js', './logo.js', './manifest.webmanifest', './icon.svg', './audio/manifest.js'];
 
 self.addEventListener('install', e => {

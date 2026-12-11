@@ -19,7 +19,8 @@ Built on the same engine as [Greek for Sailors](https://greek.sailingoroboro.com
 
 **Course → 🎧 Audiobook** (private): every sentence from your own Paul Noble review booklets, sorted by
 audio track. Set “I’ve listened up to track N”, then drill the new sentences in audiobook order or do
-mixed practice. The booklets are copyrighted, so this content is **not** in the repo or on the website:
+mixed practice. 🃏 Flashcards cover about 120 words per book (each unlocked by the track that
+introduces it) and the sentences: English first, Japanese first or listen first. The booklets are copyrighted, so this content is **not** in the repo or on the website:
 you build a pack on your Mac and import it on each device (see below).
 
 **Course → 学 Chapters**: 19 speaking chapters that follow the grammar order of the Paul Noble Japanese audio course

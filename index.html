@@ -262,6 +262,17 @@
   .drill-ans .rom { font-size: 15px; color: var(--label3); font-style: italic; }
   .drill-ans .note { font-size: 13px; color: var(--label3); line-height: 1.4; }
   .drill-ans .plays { display: flex; gap: 8px; margin-top: 4px; }
+  .sheet-body [hidden] { display: none !important; }
+  .fc { perspective: 1200px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fc-in { display: grid; transition: transform .45s; transform-style: preserve-3d; }
+  .fc.flipped .fc-in { transform: rotateY(180deg); }
+  .fc-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; min-height: 240px; display: grid; gap: 8px; place-content: center; justify-items: center; text-align: center; padding: 24px 18px; border-radius: 18px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .fc-back { transform: rotateY(180deg); }
+  .fc-face .rom { font-size: 15px; color: var(--label3); font-style: italic; }
+  .fc-face .note { font-size: 13px; color: var(--label3); line-height: 1.4; }
+  .fc-tag { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--label3); }
+  .fc-big { font-family: var(--jp); font-size: 34px; font-weight: 600; line-height: 1.3; }
+  .fc-hint { font-size: 13px; color: var(--label3); text-align: center; }
   .score { font-size: 56px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
 
   .setting { display: grid; gap: 8px; }
@@ -805,6 +816,17 @@ function initPack(pack) {
       (b.byTrack[it.track] = b.byTrack[it.track] || []).push(it);
     });
     b.items.forEach(it => { it.pool = b.items.filter(o => Math.abs(o.track - it.track) <= 10); });
+    // Vocabulary cards (packs built before flashcards have none)
+    b.words = b.words || [];
+    b.wordsByTrack = {};
+    b.words.forEach(w => {
+      w.key = `a:${b.book}:w:${w.say}`;
+      w.bk = b; w.word = true; w.role = 'they'; w.note = '';
+      if (!Array.isArray(w.rom)) w.rom = [w.rom];
+      w.pool = b.words;
+      AB_BY_KEY[w.key] = w;
+      (b.wordsByTrack[w.track] = b.wordsByTrack[w.track] || []).push(w);
+    });
     b.maxTrack = Math.max(...b.tracks.map(t => t.n));
   });
 }
@@ -1110,7 +1132,7 @@ function phraseCard(p) {
   return `<div class="pc ${p.role}">
     <div class="pc-main">
       ${p.ctx ? `<span class="pc-ctx">${esc(p.ctx.join(' '))}</span>` : ''}
-      <span class="pc-role">${p.who ? esc(p.who) : p.role === 'they' ? 'They say' : 'You say'}</span>
+      <span class="pc-role">${p.word ? 'Word' : p.who ? esc(p.who) : p.role === 'they' ? 'They say' : 'You say'}</span>
       <span class="pc-jp">${disp(p.kana)}</span>
       ${p.jp && p.jp !== p.kana ? `<span class="pc-kanji">${esc(p.jp)}</span>` : ''}
       <span class="pc-rom" data-act="reveal" ${hidden ? 'title="Tap to show romaji"' : ''}>${romajiHTML(p)}</span>
@@ -1160,7 +1182,8 @@ function reviewHTML() {
       <div class="small">Hiragana known: ${KANA.h.filter(i => kstate(i.ch) === 'known').length} / ${KANA.h.length}</div>
       <div class="small">Katakana known: ${KANA.k.filter(i => kstate(i.ch) === 'known').length} / ${KANA.k.length}</div>
       <div class="small">Course sentences known: ${known.filter(k => k.startsWith('c:')).length} / ${COURSE_ITEMS.length}</div>
-      ${AB ? `<div class="small">Audiobook sentences known: ${known.filter(k => AB_BY_KEY[k]).length} / ${Object.keys(AB_BY_KEY).length}</div>` : ''}
+      ${AB ? `<div class="small">Audiobook sentences known: ${known.filter(k => AB_BY_KEY[k] && !AB_BY_KEY[k].word).length} / ${AB.books.reduce((a, b) => a + b.items.length, 0)}</div>` : ''}
+      ${AB && AB.books.some(b => b.words.length) ? `<div class="small">Audiobook words known: ${known.filter(k => AB_BY_KEY[k] && AB_BY_KEY[k].word).length} / ${AB.books.reduce((a, b) => a + b.words.length, 0)}</div>` : ''}
       <div class="small">Phrases known: ${known.filter(k => k.startsWith('p:')).length} / ${PHRASES.length}</div>
     </div>`;
 }
@@ -1227,15 +1250,15 @@ function audiobookHTML() {
   const b = abBook(), n = abUpTo(b);
   const upTo = abItemsUpTo(b, n), s = abStats(upTo), fresh = s.total - s.known - s.learn;
   const row = t => {
-    const items = b.byTrack[t.n] || [];
+    const items = b.byTrack[t.n] || [], words = b.wordsByTrack[t.n] || [];
     const later = t.n > n;
-    if (!items.length) return `<div class="ch-row empty ${later ? 'later' : ''}"><span class="num">${t.n}</span><span class="e">${esc(t.topic)}</span></div>`;
-    const st = abStats(items);
+    if (!items.length && !words.length) return `<div class="ch-row empty ${later ? 'later' : ''}"><span class="num">${t.n}</span><span class="e">${esc(t.topic)}</span></div>`;
+    const st = abStats([...words, ...items]);
     return `<button class="ch-row ${st.known === st.total ? 'done' : ''} ${later ? 'later' : ''}" data-act="abtrack" data-n="${t.n}">
       <span class="num">${st.known === st.total ? '✓' : t.n}</span>
       <span class="t">Track ${t.n}</span>
       <span class="chev">›</span>
-      <span class="e">${esc(t.topic)} · ${st.total} sentence${st.total > 1 ? 's' : ''}${st.known ? ` · ${st.known} known` : ''}</span>
+      <span class="e">${esc(t.topic)} · ${[items.length && `${items.length} sentence${items.length > 1 ? 's' : ''}`, words.length && `${words.length} word${words.length > 1 ? 's' : ''}`].filter(Boolean).join(', ')}${st.known ? ` · ${st.known} known` : ''}</span>
     </button>`;
   };
   return `
@@ -1251,14 +1274,16 @@ function audiobookHTML() {
       </div>
       <p class="small">Listen to the next tracks, set where you are, then drill. “New” goes in audiobook order. “Mixed” revisits everything up to here, weakest first.</p>
     </div>
+    ${flashcardsCardHTML(b, n)}
     <div class="section-label">Tracks</div>
     <div class="ch-list">${b.tracks.filter(t => t.n <= n).map(row).join('')}</div>
     ${n < b.maxTrack ? `<details class="card"><summary>Later tracks</summary><div class="ch-list" style="margin-top:10px">${b.tracks.filter(t => t.n > n).map(row).join('')}</div></details>` : ''}`;
 }
 function abTrackHTML() {
-  const b = abBook(), t = b.tracks.find(x => x.n === view.abTrack), items = b.byTrack[t.n] || [];
+  const b = abBook(), t = b.tracks.find(x => x.n === view.abTrack), items = b.byTrack[t.n] || [], words = b.wordsByTrack[t.n] || [];
+  if (!items.length && !words.length) { view.abTrack = null; return audiobookHTML(); }
   const pages = [...new Set(items.map(i => i.page))];
-  const ch = { items };
+  const ch = { items: abTrackAll(b, t.n) };
   return `
     <button class="back" data-act="abback">‹ Audiobook</button>
     <div class="scene-head"><span class="h1">Track ${t.n}</span><span class="jp">${esc(t.topic)} · ${esc(b.title)}</span></div>
@@ -1267,13 +1292,16 @@ function abTrackHTML() {
       <button class="btn" data-act="abdrill" data-mode="track">🗣 Speaking drill</button>
       <button class="btn ghost" data-act="abquiz">Quiz</button>
     </div>
+    <button class="btn ghost" data-act="fctrack">🃏 Flashcards for this track</button>
     ${t.n > abUpTo(b) ? `<button class="btn ghost" data-act="abset" data-n="${t.n}">✓ I’ve listened up to track ${t.n}</button>` : ''}
+    ${words.length ? `<div class="section-label">New words</div>${words.map(phraseCard).join('')}${items.length ? '<div class="section-label">Sentences</div>' : ''}` : ''}
     ${items.map(phraseCard).join('')}
-    <p class="small center">From booklet page${pages.length > 1 ? 's' : ''} ${pages.join(', ')}.</p>`;
+    ${pages.length ? `<p class="small center">From booklet page${pages.length > 1 ? 's' : ''} ${pages.join(', ')}.</p>` : ''}`;
 }
+function abTrackAll(b, n) { return [...(b.wordsByTrack[n] || []), ...(b.byTrack[n] || [])]; }
 function startAbDrill(mode) {
   const b = abBook(), n = abUpTo(b);
-  if (mode === 'track') return startDrillItems(`Track ${view.abTrack}`, b.byTrack[view.abTrack]);
+  if (mode === 'track') return startDrillItems(`Track ${view.abTrack}`, abTrackAll(b, view.abTrack));
   const upTo = abItemsUpTo(b, n);
   if (mode === 'new') return startDrillItems('New sentences', upTo.filter(it => boxOf(it.key) === 0).slice(0, 15));
   // Mixed: weakest first, then a random spread of the rest
@@ -1281,9 +1309,91 @@ function startAbDrill(mode) {
   startDrillItems('Mixed practice', shuffle(ranked.slice(0, 15)));
 }
 function startAbQuiz() {
-  const items = abBook().byTrack[view.abTrack];
+  const items = abTrackAll(abBook(), view.abTrack);
   runQuiz({ title: `Track ${view.abTrack} quiz`, gen: () => shuffle(items).slice(0, 12).map((p, i) => phraseQ(p, ['meaning', 'say', 'hear'][i % 3])) });
 }
+// ── Flashcards: see one side, tap to flip, say whether you knew it ──
+const fcPrefs = () => ({ deck: 'w', side: 'en', ...(S.fc || {}) });
+function fcPool(b, n, deck) { return (deck === 'w' ? b.words : b.items).filter(it => it.track <= n); }
+function flashcardsCardHTML(b, n) {
+  const fc = fcPrefs(), hasWords = b.words.length > 0, deck = hasWords ? fc.deck : 's';
+  const pool = fcPool(b, n, deck), now = Date.now();
+  const due = pool.filter(it => S.srs[it.key] && S.srs[it.key].d <= now).length, fresh = pool.filter(it => !S.srs[it.key]).length;
+  return `<div class="card ab-track">
+    <b>🃏 Flashcards</b>
+    ${hasWords ? `<div class="seg"><button class="${deck === 'w' ? 'on' : ''}" data-act="fcdeck" data-d="w">Words (${fcPool(b, n, 'w').length})</button><button class="${deck === 's' ? 'on' : ''}" data-act="fcdeck" data-d="s">Sentences (${fcPool(b, n, 's').length})</button></div>` : ''}
+    <div class="seg three">${[['en', 'English first'], ['jp', 'Japanese first'], ['ear', 'Listen first']].map(([m, l]) => `<button class="${fc.side === m ? 'on' : ''}" data-act="fcside" data-m="${m}">${l}</button>`).join('')}</div>
+    <button class="btn" data-act="abfc" ${pool.length ? '' : 'disabled'}>Start${due ? ` · ${due} due` : ''}${fresh ? ` · ${fresh} new` : ''}</button>
+    <p class="small">Up to 20 cards from the tracks you’ve heard: due ones first, then new, then your weakest.${hasWords ? '' : ' Rebuild and re-import the pack to get word cards too.'}</p>
+  </div>`;
+}
+let F = null;
+function startFlashcards(title, items) {
+  if (!items || !items.length) return;
+  F = { title, items, queue: [...items], i: 0, right: 0, missed: new Set(), flipped: false, side: fcPrefs().side };
+  fcCard();
+}
+function startAbFlashcards() {
+  const b = abBook(), fc = fcPrefs(), deck = b.words.length ? fc.deck : 's';
+  const pool = fcPool(b, abUpTo(b), deck), now = Date.now();
+  const due = pool.filter(it => S.srs[it.key] && S.srs[it.key].d <= now).sort((x, y) => S.srs[x.key].d - S.srs[y.key].d);
+  const fresh = pool.filter(it => !S.srs[it.key]);
+  const rest = shuffle(pool.filter(it => S.srs[it.key] && S.srs[it.key].d > now)).sort((x, y) => boxOf(x.key) - boxOf(y.key));
+  startFlashcards(deck === 'w' ? 'Word flashcards' : 'Sentence flashcards', shuffle([...due, ...fresh, ...rest].slice(0, 20)));
+}
+function fcCard() {
+  const it = F.queue[F.i], side = F.side;
+  const play = `<div class="plays" style="display:flex;gap:8px"><button class="spk" data-act="say" data-text="${esc(it.say)}" aria-label="Play">🔊</button><button class="spk slow" data-act="say" data-slow="1" data-text="${esc(it.say)}" aria-label="Play slowly">🐢</button></div>`;
+  const jp = `<div class="${it.word ? 'fc-big' : 'q-jp'}">${disp(it.kana)}</div>${it.jp && it.jp !== it.kana ? `<div class="pc-kanji">${esc(it.jp)}</div>` : ''}`;
+  const en = `<div class="q-en">${esc(it.en)}</div>`;
+  const rom = `<div class="rom">${esc(it.rom.join(' '))}</div>`;
+  const tag = t => `<div class="fc-tag">${t}</div>`;
+  const ctx = it.ctx ? `<div class="drill-ctx">${esc(it.ctx.join(' '))}</div>` : '';
+  const front = side === 'jp' ? tag('What does it mean?') + jp
+    : side === 'ear' ? tag('What do you hear?') + `<button class="big-play" data-act="say" data-text="${esc(it.say)}" aria-label="Play again">▶</button>`
+    : ctx + tag(it.word ? 'Say the word' : it.who && it.role === 'they' ? `${esc(it.who)} says…` : 'Say it in Japanese') + en;
+  const back = (side === 'en' ? jp + rom : jp + rom + en) + (it.note ? `<div class="note">${it.note}</div>` : '') + play;
+  openSheet(`🃏 ${F.title}`, `
+    <div class="bar"><i style="width:${F.i / F.queue.length * 100}%"></i></div>
+    <div class="q-meta"><span>${F.i + 1} / ${F.queue.length}</span><span>${F.missed.has(it) ? 'Once more' : `✓ ${F.right}`}</span></div>
+    <div class="fc" data-act="fcflip" role="button" aria-label="Flip the card"><div class="fc-in">
+      <div class="fc-face fc-front">${front}</div>
+      <div class="fc-face fc-back">${back}</div>
+    </div></div>
+    <div id="fcHint" style="display:grid;gap:8px"><button class="btn" data-act="fcflip">Show answer</button><p class="fc-hint">Answer out loud or in your head first, then flip (or tap the card).</p></div>
+    <div class="btn-row" id="fcGrade" hidden>
+      <button class="btn ghost" data-act="fcgrade" data-ok="0">Again</button>
+      <button class="btn" data-act="fcgrade" data-ok="1">Knew it</button>
+    </div>`);
+  if (side === 'ear') speak(it.say, document.querySelector('.fc-front .big-play'));
+}
+function fcFlip() {
+  if (!F || F.flipped || F.i >= F.queue.length) return;
+  F.flipped = true;
+  document.querySelector('.fc').classList.add('flipped');
+  $('fcHint').hidden = true;
+  $('fcGrade').hidden = false;
+  if (F.side !== 'ear') speak(F.queue[F.i].say, document.querySelector('.fc-back .spk'));
+}
+function fcGrade(ok) {
+  if (!F || !F.flipped) return;
+  const it = F.queue[F.i];
+  if (!F.missed.has(it)) {
+    grade(it.key, ok);
+    if (ok) F.right++;
+    else { F.missed.add(it); F.queue.push(it); }   // comes back at the end of this round
+  }
+  F.i++;
+  F.flipped = false;
+  stopAudio();
+  if (F.i < F.queue.length) return fcCard();
+  const total = F.items.length, pct = Math.round(F.right / total * 100);
+  openSheet(`🃏 ${F.title}`, `
+    <div class="score">${F.right}/${total}</div>
+    <p class="center muted">${pct === 100 ? 'Perfect! 🎉' : pct >= 70 ? 'Nice work. The ones you missed come back in Review.' : 'Good effort. Listen to the tracks again, then come back.'}</p>
+    <div class="btn-row"><button class="btn ghost" data-act="fcagain">Same cards again</button><button class="btn" data-act="close">Done</button></div>`);
+}
+
 function chapterHTML() {
   const ch = COURSE.find(c => c.id === view.chapter);
   return `
@@ -1307,7 +1417,7 @@ function openSheet(title, html) {
   $('sheetBody').scrollTop = 0;
   $('sheet').hidden = false;
 }
-function closeSheet() { stopTimer(); stopAudio(); $('sheet').hidden = true; Q = null; D = null; render(); }
+function closeSheet() { stopTimer(); stopAudio(); $('sheet').hidden = true; Q = null; D = null; F = null; render(); }
 
 function kanaCardHTML(it) {
   const st = kstate(it.ch);
@@ -1515,7 +1625,7 @@ function drillCard() {
     <div class="q-meta"><span>${D.i + 1} / ${D.queue.length}</span><span>✓ ${D.right}</span></div>
     <div class="drill-prompt">
       ${it.ctx ? `<div class="drill-ctx">${esc(it.ctx.join(' '))}</div>` : ''}
-      <div class="q-label">${retry ? 'Once more' : it.who && it.role === 'they' ? `${esc(it.who)} says… (you say it)` : it.role === 'they' ? 'They’d say… (you say it)' : 'Say it in Japanese'}</div>
+      <div class="q-label">${retry ? 'Once more' : it.word ? 'Say the word' : it.who && it.role === 'they' ? `${esc(it.who)} says… (you say it)` : it.role === 'they' ? 'They’d say… (you say it)' : 'Say it in Japanese'}</div>
       <div class="q-en">${esc(it.en)}</div>
     </div>
     ${D.shown ? `
@@ -1617,6 +1727,13 @@ const ACTIONS = {
   abdrill: d => startAbDrill(d.mode),
   abquiz: () => startAbQuiz(),
   abremove: () => removePack(),
+  fcdeck: d => { S.fc = { ...fcPrefs(), deck: d.d }; save(); render(); },
+  fcside: d => { S.fc = { ...fcPrefs(), side: d.m }; save(); render(); },
+  abfc: () => startAbFlashcards(),
+  fctrack: () => startFlashcards(`Track ${view.abTrack}`, shuffle(abTrackAll(abBook(), view.abTrack))),
+  fcflip: () => fcFlip(),
+  fcgrade: d => fcGrade(d.ok === '1'),
+  fcagain: () => F && startFlashcards(F.title, shuffle(F.items)),
   script: d => { S.script = d.s; save(); render(); },
   kana: d => openKana(d.ch),
   learn: d => { if (view.tab !== 'kana') { view.tab = 'kana'; render(); } startLesson(d.u); },
@@ -1656,6 +1773,12 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if ($('sheet').hidden) return;
   if (e.key === 'Escape') closeSheet();
+  if (F) {
+    if (!F.flipped && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); fcFlip(); }
+    else if (F.flipped && (e.key === 'Enter' || e.key === '1')) fcGrade(true);
+    else if (F.flipped && e.key === '2') fcGrade(false);
+    return;
+  }
   if (D) {
     if (!D.shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); drillShow(); }
     else if (D.shown && (e.key === 'Enter' || e.key === '1')) drillGrade(true);
